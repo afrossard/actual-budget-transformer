@@ -1,0 +1,15 @@
+# Throwaway: deliberately breaks the repo protection (#175). Never merge.
+name: protection test
+
+on:
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  unpinned:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "${{ github.event.pull_request.title }}"
