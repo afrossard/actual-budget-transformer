@@ -9,28 +9,16 @@
       "moby": false
     }
   },
+  // The image's devcontainer.metadata label brings the shared lifecycle;
+  // AGENTS.md "Devcontainer" lists what it holds. Restating it here runs it twice.
   "remoteEnv": {
-    "DOTFILES_REPO": "${localEnv:DOTFILES_REPO}",
     // docker-compose.yml mounts the workspace from this host path, which is
     // what a bind mount through docker-outside-of-docker has to name.
     "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}"
   },
-  "postCreateCommand": "${containerWorkspaceFolder}/.devcontainer/post-create",
-  "postStartCommand": "${containerWorkspaceFolder}/.devcontainer/post-start",
-  // Without this VS Code opens the first terminal before dotfiles-bootstrap
-  // has applied, and that terminal stays bare for its lifetime.
-  "waitFor": "postStartCommand",
-  "remoteUser": "vscode",
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "EditorConfig.EditorConfig",
-        "esbenp.prettier-vscode",
-        "eamodio.gitlens",
-        "mhutchie.git-graph",
-        "donjayamanne.githistory",
-        "ms-azuretools.vscode-containers"
-      ]
-    }
-  }
+  "postCreateCommand": "npm ci",
+  // docker-outside-of-docker restores ~/.docker/config.json from the host on
+  // every start, and a macOS host's credsStore names a helper this container
+  // lacks, so every pull would fail.
+  "postStartCommand": "docker-prune-credsstore"
 }
