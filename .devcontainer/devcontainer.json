@@ -9,9 +9,8 @@
       "moby": false
     }
   },
-  // The image's devcontainer.metadata label brings the rest: remoteUser,
-  // DOTFILES_REPO, waitFor, the editor extensions, and the lifecycle steps
-  // these two run after (mise install; safe.directory and dotfiles-bootstrap).
+  // The image's devcontainer.metadata label brings the shared lifecycle;
+  // AGENTS.md "Devcontainer" lists what it holds. Restating it here runs it twice.
   "remoteEnv": {
     // docker-compose.yml mounts the workspace from this host path, which is
     // what a bind mount through docker-outside-of-docker has to name.

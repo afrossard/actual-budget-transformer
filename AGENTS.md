@@ -228,8 +228,9 @@ There is no `python` or `python3` on `PATH` in this devcontainer, so reach any P
 
 `.devcontainer/Containerfile` is one `FROM ghcr.io/afrossard/container-base:<version>-dev` line, bumped by Renovate (#132).
 The dev image brings mise, uv, chezmoi and Claude Code; the shell setup is the operator's dotfiles, which `dotfiles-bootstrap` applies when `DOTFILES_REPO` is set on the host.
-The image also brings the shared devcontainer lifecycle in its `devcontainer.metadata` label - `mise install`, `safe.directory`, `dotfiles-bootstrap`, the editor extensions and `remoteUser` (#181) - so `devcontainer.json` holds only what is this repo's: the compose keys, docker-outside-of-docker, `npm ci` and `docker-prune-credsstore`.
-Restating a lifecycle step there runs it twice.
+The image also brings the shared devcontainer lifecycle in its `devcontainer.metadata` label (#181): `mise trust && mise install` after create; `safe.directory` and `dotfiles-bootstrap` on start; `waitFor`, `remoteUser`, `DOTFILES_REPO` and the editor extensions.
+The devcontainer CLI merges it into `devcontainer.json`, which holds only what is this repo's: the compose keys, docker-outside-of-docker, `LOCAL_WORKSPACE_FOLDER`, `npm ci` and `docker-prune-credsstore`, each run after the image's step.
+Restating a lifecycle command there runs it twice.
 Nothing in this repo writes to `~/.zshrc`.
 
 - **`mise.toml` makes mise read `.nvmrc`.** Without `idiomatic_version_file_enable_tools = ["node"]` mise ignores it and runs the image's baked default Node, so the pin in "Versions: follow Actual" would silently not apply here.
