@@ -10,6 +10,9 @@
 
 - **Conventional Commits, squash-merged** (#87). The PR title becomes the commit release-please computes the next version from; `CONTRIBUTING.md` says which type bumps what. Never edit `CHANGELOG.md` by hand.
 - **Don't mark plan/checklist items "done" until validated.** Writing the code is not the same as confirming it works. Wait for the user to report results before editing a plan's status for anything only they can run. Pre-marking creates false signal that's worse than the unfinished state.
+- **`main` and every tag are to be protected by rulesets with no bypass** ([homebrew-tap ADR 0001](https://github.com/afrossard/homebrew-tap/blob/main/docs/adr/0001-protect-the-tap-and-its-source-repos.md), #175): pull requests only, squash only, and the required checks `pr-title-lint`, `typescript`, `node-follows-actual`, `container` and `zizmor`, each tied to GitHub Actions.
+  #175 tracks whether the rulesets and `sha_pinning_required` are applied yet.
+  A job renamed or added to that list needs the ruleset changed too, and a path-filtered job can never be on it, because it stays pending on PRs it skips.
 - **Know which things actually need the human.** Docker availability depends on where the session runs, so check it rather than assuming: an agent session may run outside the devcontainer (`ls /.dockerenv`, `docker info`). `npm run actual:up` works wherever docker does (see Devcontainer below).
   The real human-only boundary is **the user's own data and budget**, not docker: downloading statements from UBS e-banking, anything touching the real Actual budget, and verifying results in the Actual UI. A disposable test server is not a substitute for any of those.
 
@@ -193,7 +196,9 @@ The devcontainer sets `ACTUAL_SERVER_URL`; anywhere else, export `ACTUAL_SERVER_
   It passes `--net private --no-dns-rebind-protection`: without them a self-hosted server's name failed to resolve in the sandbox (`ENOTFOUND`), and with both it answered. Neither flag has been tried alone.
   The docker equivalent and the retired image are comments in it.
   `tests/ts/abt-import-script.test.ts` checks the `msb run` line it assembles against a stub `msb`; booting it for real needs KVM.
-- **`afrossard/homebrew-tap` ships `scripts/abt-import`** as `abt-import`, from the tagged release tarball (#101).
+- **`afrossard/homebrew-tap` ships `scripts/abt-import`** as `abt-import` (#101), from the release asset `actual-budget-transformer-<version>.tar.gz`, whose copy names the image by digest (ADR 0008).
+  The committed script names it by tag only, because release-please tags the release commit before the image exists; `release.yml`'s `publish-abt-import` job writes the digest `publish-image.yml` reports into the copy with `.github/scripts/package-abt-import.sh`.
+  `tests/ts/package-abt-import.test.ts` packs the committed script, so an edit to its `image=` line fails a PR rather than the release.
   The tap's Renovate bumps that formula when a release is tagged, and its bottle workflow bottles it; nothing in this repo pushes to the tap.
   msb is deliberately not a dependency there, because it may already be installed by its own `curl` installer.
 

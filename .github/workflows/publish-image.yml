@@ -11,6 +11,10 @@ on:
         description: The release to publish, e.g. 0.4.2
         required: true
         type: string
+    outputs:
+      digest:
+        description: The multi-arch index digest of the image this run pushed
+        value: ${{ jobs.publish.outputs.digest }}
   workflow_dispatch:
 
 jobs:
@@ -19,6 +23,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
 
     steps:
       - name: Pick the release
@@ -36,6 +42,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.release.outputs.version }}
+          persist-credentials: false
 
       # The image works with exactly this Actual server version (ADR 0004).
       # `:actual-<version>` and the label say so.
@@ -74,7 +81,10 @@ jobs:
             org.opencontainers.image.version=${{ steps.release.outputs.version }}
             actual-api-version=${{ steps.actual.outputs.version }}
 
+      # Its digest output is the multi-arch index digest, which the release
+      # pins abt-import to (ADR 0008).
       - name: Build and push image
+        id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           push: true

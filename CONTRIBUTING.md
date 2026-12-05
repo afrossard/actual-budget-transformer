@@ -47,10 +47,13 @@ Each release, say `0.4.2`, publishes `ghcr.io/afrossard/actual-budget-transforme
 The image also carries an `actual-api-version` label, so `docker inspect` says which Actual it was built against.
 It works with exactly that server version, patch included (ADR 0004).
 
+The same run uploads `actual-budget-transformer-0.4.2.tar.gz` to the release: `scripts/abt-import` with the image pinned by the digest it just pushed, which the tap's formula installs (ADR 0008).
+
 ### Republishing
 
 Dispatching `Publish image` by hand (`gh workflow run publish-image.yml`) rebuilds and republishes the newest release, for instance after a base image fix.
 It never republishes an older release, because the moving tags would then point backwards.
+It also leaves the release asset alone, so an installed `abt-import` keeps running the image its release built until the next release.
 
 ### A failed release run is healed by re-running it
 
@@ -58,6 +61,9 @@ A transient GitHub API error can crash release-please mid-release, leaving a tag
 release-please is idempotent on retry: it finds the merged release PR still labelled `autorelease: pending`, reuses the tag, creates the missing release, and sets the outputs the publish job needs.
 So the recovery is `gh workflow run release.yml` on `main`.
 Never hand-create the GitHub release: the retry would then see it, skip ahead, and never publish the image.
+
+When the release exists but `publish` or `publish-abt-import` failed, re-run the failed jobs of that same run instead (`gh run rerun <run id> --failed`), which keeps release-please's outputs.
+A new run finds the release already cut and skips both.
 
 ### Never snooze a closed release PR
 
