@@ -3,6 +3,20 @@
   "extends": [
     "config:recommended"
   ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The zizmor version the zizmor workflow runs, pinned so a new audit arrives as its own PR.",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/zizmor\\.yml$/"
+      ],
+      "matchStrings": [
+        "\\n\\s+version: (?<currentValue>\\d+\\.\\d+\\.\\d+)\\n"
+      ],
+      "depNameTemplate": "zizmor",
+      "datasourceTemplate": "pypi"
+    }
+  ],
   "packageRules": [
     {
       "description": "One PR per Actual release: the api and the test server move together, or the api and the test server disagree, which ADR 0004 aborts on (AGENTS.md, \"Versions: follow Actual\"). It is a feat(deps), so a release, whose notes say which server it needs (CONTRIBUTING.md).",
