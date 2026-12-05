@@ -227,11 +227,13 @@ There is no `python` or `python3` on `PATH` in this devcontainer, so reach any P
 ### Devcontainer
 
 `.devcontainer/Containerfile` is one `FROM ghcr.io/afrossard/container-base:<version>-dev` line, bumped by Renovate (#132).
-The dev image brings mise, uv, chezmoi and Claude Code; the shell setup is the operator's dotfiles, which `post-start` applies through `dotfiles-bootstrap` when `DOTFILES_REPO` is set on the host.
+The dev image brings mise, uv, chezmoi and Claude Code; the shell setup is the operator's dotfiles, which `dotfiles-bootstrap` applies when `DOTFILES_REPO` is set on the host.
+The image also brings the shared devcontainer lifecycle in its `devcontainer.metadata` label - `mise install`, `safe.directory`, `dotfiles-bootstrap`, the editor extensions and `remoteUser` (#181) - so `devcontainer.json` holds only what is this repo's: the compose keys, docker-outside-of-docker, `npm ci` and `docker-prune-credsstore`.
+Restating a lifecycle step there runs it twice.
 Nothing in this repo writes to `~/.zshrc`.
 
 - **`mise.toml` makes mise read `.nvmrc`.** Without `idiomatic_version_file_enable_tools = ["node"]` mise ignores it and runs the image's baked default Node, so the pin in "Versions: follow Actual" would silently not apply here.
-- **`post-start` strips `credsStore` from `~/.docker/config.json`** on every start, because docker-outside-of-docker copies it from a macOS host, where it names a helper that does not exist in this container, and every pull fails.
+- **`docker-prune-credsstore` strips `credsStore` from `~/.docker/config.json`** on every start, because docker-outside-of-docker copies it from a macOS host, where it names a helper that does not exist in this container, and every pull fails.
 - **`gh auth login` again after a rebuild.** Its config is not kept in a volume.
 
 The devcontainer uses Docker Compose (`.devcontainer/docker-compose.yml`).
