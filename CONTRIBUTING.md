@@ -35,6 +35,12 @@ Merging to `main` lets release-please maintain a release PR, which collects the 
 Merging that PR tags the release and, in the same run of `release.yml`, publishes the image.
 `CHANGELOG.md` is release-please's: never edit it by hand.
 
+### Approve the release PR's checks
+
+release-please opens and updates its release PR with `GITHUB_TOKEN`, so the workflows on it stop at `action_required` and run nothing.
+The `main` ruleset requires their checks, so the PR cannot merge until they run.
+Approve the waiting runs on the PR's Checks tab, or re-run them (`gh run rerun <run id>`), then merge once they pass (#175).
+
 Each release, say `0.4.2`, publishes `ghcr.io/afrossard/actual-budget-transformer` under these tags:
 
 | Tag | Moves | Points at |
