@@ -25,7 +25,7 @@ jobs:
     # ephemeral here, which is exactly the disposable budget they want.
     services:
       actual-server:
-        image: actualbudget/actual-server:26.11.0
+        image: actualbudget/actual-server:26.12.0
         ports:
           - 5006:5006
 
