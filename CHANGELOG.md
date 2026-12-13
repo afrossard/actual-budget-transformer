@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/afrossard/actual-budget-transformer/compare/0.5.0...0.6.0) (2026-12-13)
+
+
+### Features
+
+* **deps:** require actual server 26.12.0 ([#188](https://github.com/afrossard/actual-budget-transformer/issues/188)) ([48630f3](https://github.com/afrossard/actual-budget-transformer/commit/48630f3aa8265e873f887abd7d03666280d0a335))
+
 ## [0.5.0](https://github.com/afrossard/actual-budget-transformer/compare/0.4.0...0.5.0) (2026-11-08)
 
 
